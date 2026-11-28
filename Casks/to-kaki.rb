@@ -1,8 +1,8 @@
 cask "to-kaki" do
-  version "0.5.3"
-  sha256 "6c2cbba57b5462d0e8e5c92795f4a5a71cec261eb5e54e0d3bf0c3bf6ef18fb9"
+  version "0.5.4"
+  sha256 "495ee7c83225681fc0e51011e9fa59fe79198f8d358b60646fac0b847676d688"
 
-  url "https://github.com/shazhudao1412/MAGI-Desktop/releases/download/tokakitest/to-kaki.dmg"
+  url "https://github.com/shazhudao1412/MAGI-Desktop/releases/download/to-kaki-v0.5.4/to-kaki.dmg"
   name "to kaki"
   desc "to kaki"
   homepage "https://github.com/shazhudao1412/MAGI-Desktop/tree/to-kaki"
