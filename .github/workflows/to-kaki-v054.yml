@@ -1,0 +1,58 @@
+name: to kaki
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/to-kaki-v054.yml']
+permissions:
+  contents: write
+concurrency:
+  group: to-kaki-v054-tap
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Verify published installer and update only to-kaki cask
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          BASE='https://github.com/shazhudao1412/MAGI-Desktop/releases/download/to-kaki-v0.5.4'
+          DIR="$(mktemp -d)"
+          cd "$DIR"
+          READY=0
+          for i in $(seq 1 36); do
+            if curl -fsSL --max-time 15 "$BASE/to-kaki.dmg.sha256" -o expected.sha; then
+              READY=1
+              break
+            fi
+            sleep 30
+          done
+          [ "$READY" = 1 ] || { echo "New release not available; leaving current cask unchanged."; exit 1; }
+          SHA="$(awk 'NR==1 {print $1}' expected.sha)"
+          [[ "$SHA" =~ ^[0-9a-f]{64}$ ]]
+          curl -fL --retry 3 "$BASE/to-kaki.dmg" -o to-kaki.dmg
+          echo "$SHA  to-kaki.dmg" | sha256sum -c -
+          API="repos/$GITHUB_REPOSITORY/contents/Casks/to-kaki.rb"
+          gh api "$API?ref=main" > current.json
+          python3 - "$SHA" <<'PY'
+          import sys, json, base64, pathlib
+          sha=sys.argv[1]
+          data=json.loads(pathlib.Path("current.json").read_text())
+          current=base64.b64decode(data["content"]).decode()
+          oldsha="6c2cbba57b5462d0e8e5c92795f4a5a71cec261eb5e54e0d3bf0c3bf6ef18fb9"
+          oldurl="https://github.com/shazhudao1412/MAGI-Desktop/releases/download/tokakitest/to-kaki.dmg"
+          newurl="https://github.com/shazhudao1412/MAGI-Desktop/releases/download/to-kaki-v0.5.4/to-kaki.dmg"
+          if 'version "0.5.4"' in current and sha in current and newurl in current:
+              pathlib.Path("already").touch()
+              sys.exit(0)
+          for token in ('version "0.5.3"', oldsha, oldurl):
+              if token not in current: raise SystemExit("Cask changed; refusing to overwrite")
+          new=current.replace('version "0.5.3"','version "0.5.4"',1).replace(oldsha,sha,1).replace(oldurl,newurl,1)
+          pathlib.Path("payload.json").write_text(json.dumps({"message":"to kaki 0.5.4","content":base64.b64encode(new.encode()).decode(),"branch":"main","sha":data["sha"]}))
+          PY
+          if [ -e already ]; then echo "Cask already current."; exit 0; fi
+          gh api --method PUT "$API" --input payload.json --jq .commit.sha
+          echo "to kaki 0.5.4 cask updated."
