@@ -9,8 +9,8 @@ cask "magi-desktop" do
   homepage "https://github.com/shazhudao1412/MAGI-Desktop"
 
   on_macos do
-    unless ["26.5", "26.5.0"].include?(MacOS.full_version.to_s)
-      disable! date: "2026-11-28", because: "has only been locally tested on macOS 26.5; this OS version is unverified"
+    unless ["26.5", "26.5.0", "26.6.2"].include?(MacOS.full_version.to_s)
+      disable! date: "2026-11-28", because: "is restricted to macOS 26.5 and 26.6.2 for experimental testing"
     end
   end
 
@@ -24,6 +24,7 @@ cask "magi-desktop" do
     Experimental pre-release: independent installation and security testing are pending.
     Requires the official ChatGPT desktop app and your own account.
     Recorded local test: macOS 26.5, ARM64, ChatGPT 26.1120.50957 (30866).
+    macOS 26.6.2 is allowed for experimental testing only; runtime compatibility is unverified.
     Save your work, quit ChatGPT completely, then open MAGI Desktop from Applications.
     The build is ad-hoc signed and not notarized by Apple.
     Do not disable Gatekeeper or remove quarantine globally.
